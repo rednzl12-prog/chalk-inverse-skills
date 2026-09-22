@@ -1,0 +1,24 @@
+{
+  "name": "chalk-inverse-skills",
+  "displayName": "Chalk Inverse Skills",
+  "version": "0.1.0",
+  "description": "Create and validate Chalk Inverse workspace and educator-quality study-deck JSON artifacts.",
+  "author": {
+    "name": "Steven Reese",
+    "url": "https://github.com/rednzl12-prog"
+  },
+  "repository": "https://github.com/rednzl12-prog/chalk-inverse-skills",
+  "license": "MIT",
+  "keywords": [
+    "chalk-inverse",
+    "stem",
+    "flashcards",
+    "study",
+    "workspace",
+    "json"
+  ],
+  "skills": [
+    "./skills/building-chalk-inverse-workspaces",
+    "./skills/building-chalk-inverse-study-decks"
+  ]
+}

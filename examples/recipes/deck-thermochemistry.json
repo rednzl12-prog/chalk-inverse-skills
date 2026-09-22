@@ -1,0 +1,17 @@
+{
+  "title": "Thermochemistry: Solution Enthalpy Essentials",
+  "description": "A compact, educator-style review deck on lattice dissociation, hydration enthalpy, and solution enthalpy.",
+  "subject": "Chemistry",
+  "cards": [
+    {"front":[{"kind":"text","value":"When an ionic solid dissolves, what energetic process does lattice dissociation represent?"}],"back":[{"kind":"text","value":"Separating the ions from the crystal lattice. It requires energy, so the lattice-dissociation contribution is positive."}]},
+    {"front":[{"kind":"text","value":"Why is hydration enthalpy usually negative for ions dissolving in water?"}],"back":[{"kind":"text","value":"Water forms stabilizing ion–dipole attractions around the separated ions, releasing energy."}]},
+    {"front":[{"kind":"text","value":"Write the relationship among solution enthalpy, lattice dissociation enthalpy, and hydration enthalpy."}],"back":[{"kind":"math","value":"\\Delta H_{\\mathrm{solution}}=\\Delta H_{\\mathrm{lattice\\ dissociation}}+\\Delta H_{\\mathrm{hydration}}"}]},
+    {"front":[{"kind":"text","value":"If an ionic solution gets colder as the solute dissolves, what is the sign of ΔHsolution?"}],"back":[{"kind":"text","value":"Positive; the dissolution is endothermic."},{"kind":"math","value":"\\Delta H_{\\mathrm{solution}}>0"}]},
+    {"front":[{"kind":"text","value":"For an endothermic ionic dissolution, which contribution has the greater magnitude: lattice separation or hydration?"}],"back":[{"kind":"text","value":"The energy required for lattice separation is greater than the magnitude of the energy released by hydration."},{"kind":"math","value":"\\left|\\Delta H_{\\mathrm{lattice}}\\right|>\\left|\\Delta H_{\\mathrm{hydration}}\\right|"}]},
+    {"front":[{"kind":"text","value":"What common wording trap can make lattice-energy sign questions confusing?"}],"back":[{"kind":"text","value":"Some sources define lattice energy for crystal formation (negative), while others use lattice dissociation energy (positive). Compare magnitudes or identify the convention before assigning signs."}]},
+    {"front":[{"kind":"text","value":"Why can an ionic solid dissolve spontaneously even when ΔHsolution is positive?"}],"back":[{"kind":"text","value":"Spontaneity depends on Gibbs free energy, not enthalpy alone. A sufficiently favorable entropy term can make ΔG negative even when dissolution is endothermic."},{"kind":"math","value":"\\Delta G=\\Delta H-T\\Delta S"}]},
+    {"front":[{"kind":"text","value":"Which change generally increases lattice-energy magnitude: larger ionic charge or smaller ionic charge?"}],"back":[{"kind":"text","value":"Larger ionic charge, because stronger electrostatic attraction increases the magnitude of lattice energy."}]},
+    {"front":[{"kind":"text","value":"How does decreasing ionic radius generally affect lattice-energy magnitude?"}],"back":[{"kind":"text","value":"It increases the magnitude because the oppositely charged ions can approach more closely, strengthening electrostatic attraction."}]},
+    {"front":[{"kind":"text","value":"A student says “hydration enthalpy is greater” because −500 is numerically greater than −700. What should be clarified?"}],"back":[{"kind":"text","value":"For energy released, compare magnitudes. A hydration enthalpy of −700 kJ/mol releases more energy than −500 kJ/mol even though −700 is numerically smaller."}]}
+  ]
+}

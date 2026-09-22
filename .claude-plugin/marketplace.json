@@ -1,0 +1,23 @@
+{
+  "name": "chalk-inverse-skills",
+  "owner": {
+    "name": "Steven Reese",
+    "url": "https://github.com/rednzl12-prog"
+  },
+  "metadata": {
+    "description": "Chalk Inverse workspace and study-deck skills",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "chalk-inverse-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/rednzl12-prog/chalk-inverse-skills.git"
+      },
+      "description": "Create importable Chalk Inverse workspaces and educator-quality study decks.",
+      "version": "0.1.0",
+      "strict": true
+    }
+  ]
+}

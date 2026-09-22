@@ -1,0 +1,16 @@
+{
+  "title": "NH4Cl Enthalpy of Solution — Problem 35",
+  "tags": ["chemistry","thermochemistry","enthalpy","solutions","NH4Cl"],
+  "tabs": [{
+    "id": "board-nh4cl-enthalpy-of-solution-problem-35-0-problem-35-79bc786a",
+    "name": "Problem 35",
+    "html": "<h2>Problem 35 — Enthalpy of Solution: NH₄Cl</h2><p>When ammonium chloride (NH₄Cl) is dissolved in water, the solution becomes colder.</p><h3>a. Is the dissolution endothermic or exothermic?</h3><p><strong>Answer:</strong> Endothermic. The dissolving process absorbs heat from the surroundings.</p><p><span class=\"inline-math\" contenteditable=\"false\"><math-field data-latex=\"\\Delta H_{\\mathrm{solution}}&gt;0\"></math-field></span></p><h3>b. Compare lattice energy and hydration enthalpy.</h3><p><span class=\"inline-math\" contenteditable=\"false\"><math-field data-latex=\"\\left|\\Delta H_{\\mathrm{hydration}}\\right|&lt;\\left|\\Delta H_{\\mathrm{lattice}}\\right|\"></math-field></span></p><h3>How we got there</h3><ul><li>Separating ions in the ionic crystal costs energy, so lattice dissociation is endothermic.</li><li>Hydrating the separated ions forms ion–dipole attractions and releases energy.</li><li>Because the observed dissolution is endothermic, the positive lattice-separation term outweighs the negative hydration term.</li></ul><p><span class=\"inline-math\" contenteditable=\"false\"><math-field data-latex=\"\\Delta H_{\\mathrm{solution}}=\\Delta H_{\\mathrm{lattice\\ dissociation}}+\\Delta H_{\\mathrm{hydration}}\"></math-field></span></p><p><strong>Sign-convention warning:</strong> Some books define lattice energy as energy released on crystal formation. Compare magnitudes when wording is ambiguous.</p>",
+    "ink": {"version":2,"objects":[]},
+    "height": 1584,
+    "boardVersion": 1
+  }],
+  "activeTabId": "board-nh4cl-enthalpy-of-solution-problem-35-0-problem-35-79bc786a",
+  "updatedAt": "2026-09-22T01:54:52.215131Z",
+  "backupVersion": 2,
+  "boardMigration": {"version":1}
+}

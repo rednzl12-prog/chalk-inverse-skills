@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chalkinverse.com/schemas/workspace.schema.json",
+  "title": "Chalk Inverse Workspace Backup",
+  "type": "object",
+  "required": ["title", "tags", "tabs", "activeTabId"],
+  "properties": {
+    "title": {"type": "string", "maxLength": 120},
+    "tags": {"type": "array", "maxItems": 12, "items": {"type": "string", "maxLength": 30}},
+    "tabs": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/board"}},
+    "activeTabId": {"type": "string", "maxLength": 100},
+    "updatedAt": {"type": "string"},
+    "backupVersion": {"type": "integer", "const": 2},
+    "boardMigration": {
+      "type": "object",
+      "properties": {"version": {"const": 1}},
+      "required": ["version"],
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "board": {
+      "type": "object",
+      "required": ["id", "name", "html", "ink", "height", "boardVersion"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,100}$"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 30},
+        "html": {"type": "string"},
+        "ink": {
+          "type": "object",
+          "required": ["version", "objects"],
+          "properties": {"version": {"const": 2}, "objects": {"type": "array"}}
+        },
+        "height": {"type": "integer", "minimum": 528, "maximum": 52800, "multipleOf": 8},
+        "boardVersion": {"const": 1}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

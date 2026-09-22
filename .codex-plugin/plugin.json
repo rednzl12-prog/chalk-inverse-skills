@@ -1,0 +1,38 @@
+{
+  "name": "chalk-inverse-skills",
+  "version": "0.1.0",
+  "description": "Create and validate Chalk Inverse workspace and educator-quality study-deck JSON artifacts.",
+  "author": {
+    "name": "Steven Reese",
+    "url": "https://github.com/rednzl12-prog"
+  },
+  "repository": "https://github.com/rednzl12-prog/chalk-inverse-skills",
+  "license": "MIT",
+  "keywords": [
+    "chalk-inverse",
+    "stem",
+    "flashcards",
+    "study",
+    "workspace",
+    "json"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Chalk Inverse Skills",
+    "shortDescription": "Build Chalk Inverse workspaces and high-quality study decks",
+    "longDescription": "Agent skills and deterministic validators for importable Chalk Inverse workspace JSON and educator-quality flashcard deck JSON.",
+    "developerName": "Steven Reese",
+    "category": "Education",
+    "capabilities": [
+      "Workspace generation",
+      "Study deck generation",
+      "JSON validation"
+    ],
+    "websiteURL": "https://chalkinverse.com",
+    "defaultPrompt": [
+      "Turn this homework problem into an importable Chalk Inverse workspace.",
+      "Make a high-quality Chalk Inverse flashcard deck from these notes.",
+      "Validate this Chalk Inverse JSON file."
+    ]
+  }
+}

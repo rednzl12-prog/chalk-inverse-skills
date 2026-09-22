@@ -1,0 +1,22 @@
+{
+  "type": "chalk-inverse-deck",
+  "schema": 1,
+  "id": "deck-thermochemistry-solution-enthalpy-essentials-9c6f1385",
+  "title": "Thermochemistry: Solution Enthalpy Essentials",
+  "description": "A compact, educator-style review deck on lattice dissociation, hydration enthalpy, and solution enthalpy.",
+  "subject": "Chemistry",
+  "created": "2026-09-22T01:54:54.667811Z",
+  "updated": "2026-09-22T01:54:54.667811Z",
+  "cards": [
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-0-kind-text-value-when-an--1fc","front":[{"kind":"text","value":"When an ionic solid dissolves, what energetic process does lattice dissociation represent?"}],"back":[{"kind":"text","value":"Separating the ions from the crystal lattice. It requires energy, so the lattice-dissociation contribution is positive."}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-1-kind-text-value-why-is-h-acc","front":[{"kind":"text","value":"Why is hydration enthalpy usually negative for ions dissolving in water?"}],"back":[{"kind":"text","value":"Water forms stabilizing ion–dipole attractions around the separated ions, releasing energy."}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-2-kind-text-value-write-th-65d","front":[{"kind":"text","value":"Write the relationship among solution enthalpy, lattice dissociation enthalpy, and hydration enthalpy."}],"back":[{"kind":"math","value":"\\Delta H_{\\mathrm{solution}}=\\Delta H_{\\mathrm{lattice\\ dissociation}}+\\Delta H_{\\mathrm{hydration}}"}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-3-kind-text-value-if-an-io-c6d","front":[{"kind":"text","value":"If an ionic solution gets colder as the solute dissolves, what is the sign of ΔHsolution?"}],"back":[{"kind":"text","value":"Positive; the dissolution is endothermic."},{"kind":"math","value":"\\Delta H_{\\mathrm{solution}}>0"}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-4-kind-text-value-for-an-e-f93","front":[{"kind":"text","value":"For an endothermic ionic dissolution, which contribution has the greater magnitude: lattice separation or hydration?"}],"back":[{"kind":"text","value":"The energy required for lattice separation is greater than the magnitude of the energy released by hydration."},{"kind":"math","value":"\\left|\\Delta H_{\\mathrm{lattice}}\\right|>\\left|\\Delta H_{\\mathrm{hydration}}\\right|"}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-5-kind-text-value-what-com-a0a","front":[{"kind":"text","value":"What common wording trap can make lattice-energy sign questions confusing?"}],"back":[{"kind":"text","value":"Some sources define lattice energy for crystal formation (negative), while others use lattice dissociation energy (positive). Compare magnitudes or identify the convention before assigning signs."}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-6-kind-text-value-why-can--90e","front":[{"kind":"text","value":"Why can an ionic solid dissolve spontaneously even when ΔHsolution is positive?"}],"back":[{"kind":"text","value":"Spontaneity depends on Gibbs free energy, not enthalpy alone. A sufficiently favorable entropy term can make ΔG negative even when dissolution is endothermic."},{"kind":"math","value":"\\Delta G=\\Delta H-T\\Delta S"}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-7-kind-text-value-which-ch-9c5","front":[{"kind":"text","value":"Which change generally increases lattice-energy magnitude: larger ionic charge or smaller ionic charge?"}],"back":[{"kind":"text","value":"Larger ionic charge, because stronger electrostatic attraction increases the magnitude of lattice energy."}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-8-kind-text-value-how-does-d26","front":[{"kind":"text","value":"How does decreasing ionic radius generally affect lattice-energy magnitude?"}],"back":[{"kind":"text","value":"It increases the magnitude because the oppositely charged ions can approach more closely, strengthening electrostatic attraction."}]},
+    {"id":"card-thermochemistry-solution-enthalpy-essentials-9-kind-text-value-a-studen-730","front":[{"kind":"text","value":"A student says “hydration enthalpy is greater” because −500 is numerically greater than −700. What should be clarified?"}],"back":[{"kind":"text","value":"For energy released, compare magnitudes. A hydration enthalpy of −700 kJ/mol releases more energy than −500 kJ/mol even though −700 is numerically smaller."}]}
+  ]
+}
