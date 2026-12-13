@@ -1,0 +1,253 @@
+{
+  "title": "Calculus I · Final practice",
+  "tags": [
+    "Calculus I",
+    "Final review"
+  ],
+  "boards": [
+    {
+      "name": "Limits",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "1 · Limits"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "A · Fill the hole"
+        },
+        {
+          "kind": "text",
+          "text": "Find the limit in the blank row. What value at x = 3 makes the function continuous?"
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "\\lim_{x\\to 3}\\frac{x^2-9}{x-3}",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "The limit looks at nearby x. For x different from 3, which factor can you cancel?"
+        },
+        {
+          "kind": "answer",
+          "text": "Factor the difference of squares. Away from 3 the quotient equals x + 3. Its limit is 6, so set the missing value to 6.",
+          "latex": "\\lim_{x\\to 3}(x+3)=6"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "B · Test each side"
+        },
+        {
+          "kind": "text",
+          "text": "Find both one-sided limits at zero. Does the two-sided limit exist?"
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "f(x)=\\frac{|x|}{x}",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "Try x = −0.01 and x = 0.01. Write the absolute value separately on each side."
+        },
+        {
+          "kind": "answer",
+          "text": "The left side gives −1 and the right side gives 1. The limit does not exist. Changing the value at zero cannot repair the jump."
+        }
+      ]
+    },
+    {
+      "name": "Derivatives",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "2 · Derivatives"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "A · Product and chain rules"
+        },
+        {
+          "kind": "text",
+          "text": "Find the derivative and the slope at x = 0."
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "f(x)=x e^{x^2}",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "There are two factors. Differentiate the exponential with the chain rule when it is that factor’s turn."
+        },
+        {
+          "kind": "next_step",
+          "text": "Leave both product-rule terms visible before factoring.",
+          "latex": "f'(x)=e^{x^2}+x e^{x^2}(2x)"
+        },
+        {
+          "kind": "answer",
+          "text": "Factor out the common exponential. At zero, the slope is 1.",
+          "latex": "f'(x)=e^{x^2}(1+2x^2)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "B · Tangent to a circle"
+        },
+        {
+          "kind": "text",
+          "text": "Find the tangent line at (3, 4). Check it against the radius."
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "x^2+y^2=25",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "Treat y as a function of x. Its square contributes 2y times the derivative of y."
+        },
+        {
+          "kind": "answer",
+          "text": "Differentiating gives 2x + 2y y′ = 0, so the slope is −x/y. At (3, 4) it is −3/4, perpendicular to a radius of slope 4/3.",
+          "latex": "y-4=-\\frac{3}{4}(x-3)"
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "3 · Extrema"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "A · Check the endpoints"
+        },
+        {
+          "kind": "text",
+          "text": "Find the absolute extrema on [−2, 3]. List every x where they occur."
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "f(x)=x^3-3x",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "Set the derivative equal to zero. Evaluate the original function at each critical point and both endpoints."
+        },
+        {
+          "kind": "answer",
+          "text": "The derivative is 3x² − 3. At x = −2, −1, 1, 3 the values are −2, 2, −2, 18. The minimum −2 occurs twice, at −2 and 1. The maximum is 18 at 3."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "B · Fence a garden"
+        },
+        {
+          "kind": "text",
+          "text": "Fence three sides with 40 m. A wall forms the fourth side. Find the widths x and length L that maximize area."
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "2x+L=40",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "Express the area xL using just x. The endpoints x = 0 and x = 20 both give zero area."
+        },
+        {
+          "kind": "answer",
+          "text": "The derivative 40 − 4x changes from positive to negative at x = 10. Two 10 m widths leave 20 m of length. The maximum area is 200 m².",
+          "latex": "A(x)=x(40-2x)"
+        }
+      ]
+    },
+    {
+      "name": "Integrals",
+      "blocks": [
+        {
+          "kind": "heading",
+          "text": "4 · Integrals"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "A · A moving upper bound"
+        },
+        {
+          "kind": "text",
+          "text": "Find F′(x) without computing an antiderivative."
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "F(x)=\\int_{1}^{x^2}\\cos(t^3)\\,dt",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "Evaluate the integrand at the upper limit, then multiply by the derivative of that limit."
+        },
+        {
+          "kind": "answer",
+          "text": "The lower limit is constant. Substituting x² for t gives cos(x⁶), and the chain rule supplies 2x.",
+          "latex": "F'(x)=2x\\cos(x^6)"
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "text": "B · Substitution"
+        },
+        {
+          "kind": "text",
+          "text": "Evaluate exactly. Check the sign against the integrand."
+        },
+        {
+          "kind": "math",
+          "rows": [
+            "\\int_0^1\\frac{2x}{1+x^2}\\,dx",
+            ""
+          ]
+        },
+        {
+          "kind": "hint",
+          "text": "The numerator is the derivative of the denominator. What do the old endpoints become in the new variable?"
+        },
+        {
+          "kind": "next_step",
+          "text": "Set u = 1 + x² and du = 2x dx. The bounds change from 0 and 1 to 1 and 2.",
+          "latex": "\\int_1^2\\frac{1}{u}\\,du"
+        },
+        {
+          "kind": "answer",
+          "text": "The natural log is an antiderivative on this interval. The result is positive, as expected.",
+          "latex": "\\ln 2-\\ln 1=\\ln 2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chalk Inverse workspace recipe",
+  "description": "Build this recipe with chalk_workspace.py before importing. Runtime checks also cover UTF-16 lengths, LaTeX, row labels, IDs and final board fit.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "layout": {"enum": ["portable", "desktop"], "default": "portable"},
+    "tags": {
+      "type": "array",
+      "maxItems": 12,
+      "uniqueItems": true,
+      "items": {"$ref":"#/$defs/name"}
+    },
+    "boards": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {"$ref":"#/$defs/board"}
+    }
+  },
+  "required": ["boards"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,100}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 30
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref":"#/$defs/id"},
+        "name": {"$ref":"#/$defs/name"},
+        "height": {
+          "type": "integer",
+          "minimum": 528,
+          "maximum": 52800
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref":"#/$defs/block"}
+        }
+      },
+      "required": ["blocks"],
+      "additionalProperties": false
+    },
+    "block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const":"heading"},
+            "text": {"$ref":"#/$defs/text"},
+            "level": {
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          "required": ["kind", "text"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const":"text"},
+            "text": {"$ref":"#/$defs/text"}
+          },
+          "required": ["kind", "text"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const":"callout"},
+            "text": {"$ref":"#/$defs/text"},
+            "label": {"$ref":"#/$defs/text"}
+          },
+          "required": ["kind", "text"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const":"bullet"},
+            "items": {
+              "type": "array",
+              "items": {"$ref":"#/$defs/text"},
+              "minItems": 1
+            }
+          },
+          "required": ["kind", "items"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const":"spacer"},
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 52800
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {"const":"math"},
+            "latex": {"$ref":"#/$defs/text"},
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type":"string"},
+              "prefixItems": [
+                {"$ref":"#/$defs/text"}
+              ]
+            },
+            "labels": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": ["", "Given", "Simplify", "Distribute", "Combine like terms", "Factor", "Substitute", "Apply formula", "Balance", "Check", "Conclusion"]
+              }
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": ["latex"]
+            },
+            {
+              "required": ["rows"]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": ["hint", "next_step", "explanation", "answer"]
+            },
+            "text": {"$ref":"#/$defs/text"},
+            "latex": {"$ref":"#/$defs/text"},
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type":"string"},
+              "prefixItems": [
+                {"$ref":"#/$defs/text"}
+              ]
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": ["text"]
+            },
+            {
+              "required": ["latex"]
+            },
+            {
+              "required": ["rows"]
+            }
+          ],
+          "not": {
+            "required": ["latex", "rows"]
+          }
+        }
+      ]
+    }
+  }
+}

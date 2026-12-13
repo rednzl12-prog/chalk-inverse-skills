@@ -1,38 +1,50 @@
 ---
 name: building-chalk-inverse-workspaces
-description: Use when creating, converting, or validating an importable Chalk Inverse workspace JSON file from homework, notes, worked examples, STEM explanations, or structured study material.
+description: Use when someone wants a Chalk Inverse or ChalkInverse board, workspace, practice set, worked solution, or importable JSON file from problems, notes, or a tutoring session. Supports editable Math boxes and optional hidden hints, next steps and answers.
 ---
 
-# Building Chalk Inverse Workspaces
+# Build a Chalk Inverse workspace
 
-## Overview
+Deliver a working `.json` file that the learner can open in [Chalk Inverse](https://chalkinverse.com/) with **File → Import**. Use the Python script inside this skill. It needs only Python 3.10+.
 
-Create **actual importable `.json` workspace files** for Chalk Inverse. Prefer the bundled structured recipe builder over hand-writing Chalk's persisted HTML.
+## Author the lesson
 
-## Workflow
+Preserve the learner's actual question, notation, constraints and units. Check each answer independently. A validator cannot tell whether a derivative, sign, domain or explanation is correct.
 
-1. Turn the user's material into a structured recipe with one or more boards.
-2. Use only supported recipe block kinds: `heading`, `text`, `math`, `bullet`, `callout`.
-3. Keep equations in `math` blocks as LaTeX instead of ASCII when practical.
-4. Build:
-   ```bash
-   python scripts/build_workspace.py recipe.json output.json
-   ```
-5. Validate:
-   ```bash
-   python scripts/validate_workspace.py output.json
-   ```
-6. Give the user the resulting `.json` file, not just a pasted JSON snippet.
+- For practice, give one short prompt and one editable Math box per problem. End `rows` with an empty string for the learner. Put a useful first move behind `hint`, an optional worked line behind `next_step` and the reasoning and result behind `answer`. Honor requests to omit answers.
+- For a worked example, put related equations in successive rows of a single Math box. Put explanations in plain text or a callout. Keep equations short for narrow screens. Split a long review into named boards.
+- Use only the [recipe fields](references/workspace-format.md). The builder controls object positions, HTML and IDs. Never invent app internals, embed code, or fabricate Checker results.
 
-## Authoring rules
+## Create the file
 
-- Preserve the original problem and the reasoning used to solve it.
-- Make the board readable after import; use short sections rather than giant paragraphs.
-- Distinguish signed enthalpies, magnitudes, units, assumptions, and conventions explicitly when relevant.
-- Do not invent arbitrary HTML, scripts, URLs, or unsupported board-object payloads.
-- For diagrams or object types not covered by the safe builder, state that the builder currently targets text/math study boards rather than fabricating unsupported persisted object configs.
-- Use multiple boards only when the material benefits from separation.
+A minimal `recipe.json` looks like this.
 
-## References
+```json
+{
+  "title": "Chain rule practice",
+  "tags": ["Calculus I"],
+  "boards": [{
+    "name": "Derivatives",
+    "blocks": [
+      {"kind":"heading", "text":"Chain rule"},
+      {"kind":"text", "text":"Find the derivative. Which function is on the inside?"},
+      {"kind":"math", "rows":["y=\\sin(x^2)", ""]},
+      {"kind":"hint", "text":"Treat x squared as a single input to sine."},
+      {"kind":"answer", "text":"Multiply by the derivative of x squared.", "latex":"y'=2x\\cos(x^2)"}
+    ]
+  }]
+}
+```
 
-Read `references/workspace-format.md` when working near schema limits or manually inspecting an export.
+Resolve `scripts/chalk_workspace.py` relative to **this SKILL.md**. Use absolute paths for user files if the working directory differs.
+
+```bash
+python scripts/chalk_workspace.py build recipe.json practice.json
+python scripts/chalk_workspace.py validate practice.json --generated
+```
+
+In a Python notebook, use `import runpy` and `tool = runpy.run_path(str(path_to_chalk_workspace_py))`, then `tool["save"](recipe, output_path)`. Use raw Python strings for math, such as `r"\sin x"`. The save function checks the generated layout and file size before writing.
+
+Deliver the saved workspace as a download and tell the learner where to import it. The import file has `tabs`. A `boards` recipe still needs building. If file execution or output is unavailable, label it clearly as a recipe and give the build command. Never claim validation or live testing you did not perform.
+
+For an existing app export, omit `--generated` to check the outer structure. Preserve the original file. This builder creates new text, math and guided practice boards. It cannot round-trip arbitrary graphs, drawings, tables or other tools from a backup.

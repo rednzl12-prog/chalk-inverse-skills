@@ -4,8 +4,8 @@
     {
       "name": "chalk-inverse-skills",
       "source": {
-        "source": "url",
-        "url": "https://github.com/rednzl12-prog/chalk-inverse-skills"
+        "source": "local",
+        "path": "./"
       },
       "category": "education"
     }

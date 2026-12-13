@@ -9,6 +9,12 @@ This repository currently ships two sibling skills:
 
 The builders intentionally target stable interchange surfaces rather than duplicating Chalk Inverse's entire internal application model.
 
+## Study with a tutor
+
+**[Open the ChatGPT tutor guide](docs/CHATGPT.md)** for the single-file attachment and a prompt you can copy. To try the result immediately, download the [Calculus I practice workspace](examples/workspaces/calculus-final.json) and use **File → Import** at [Chalk Inverse](https://chalkinverse.com/).
+
+Version 0.2.0 targets Chalk Inverse V252. It writes editable Text and Math boxes, multi-row equations and optional hidden hints and worked answers. Earlier versions wrote page-style content that could overlap after import. Rebuild existing [recipes](examples/recipes/) to use the new layout.
+
 ## Quick start
 
 Requirements: Python 3.10+; no third-party Python packages.
@@ -16,12 +22,11 @@ Requirements: Python 3.10+; no third-party Python packages.
 ### Build a workspace
 
 ```bash
-python scripts/build_workspace.py \
-  examples/recipes/workspace-nh4cl.json \
-  /tmp/nh4cl.json
-
-python scripts/validate_workspace.py /tmp/nh4cl.json
+python scripts/build_workspace.py examples/recipes/workspace-calc-final.json practice.json
+python scripts/validate_workspace.py practice.json --generated
 ```
+
+Edit the [recipe](examples/recipes/workspace-calc-final.json) to change the questions. Import the resulting `practice.json`. See the [block reference](skills/building-chalk-inverse-workspaces/references/workspace-format.md) and [recipe schema](schemas/workspace-recipe.schema.json). For the outer structure of an existing website export use `validate_workspace.py FILE` without `--generated`.
 
 ### Build a study deck
 
@@ -46,12 +51,11 @@ See [`card-quality.md`](skills/building-chalk-inverse-study-decks/references/car
 ### OpenAI Codex
 
 ```bash
-git clone https://github.com/rednzl12-prog/chalk-inverse-skills.git
-cd chalk-inverse-skills
-codex plugin marketplace add "$PWD"
+codex plugin marketplace add rednzl12-prog/chalk-inverse-skills
+codex plugin add chalk-inverse-skills@chalk-inverse-skills
 ```
 
-The Codex manifest lives at `.codex-plugin/plugin.json`; the local marketplace helper is `.agents/plugins/marketplace.json`.
+For a local clone, use the absolute repository path instead of the GitHub name in the first command. If you already copied the workspace skill by hand, replace the whole folder including `scripts/` and `references/`. Use a single installation to avoid loading stale instructions.
 
 ### Claude Code
 
@@ -63,7 +67,7 @@ Claude plugin metadata lives under `.claude-plugin/`.
 
 ### Other Agent Skills-compatible tools
 
-Copy either folder under `skills/` into the tool's skill directory, or point the tool at this repository if it supports repository-backed Agent Skills.
+The [workspace skill](skills/building-chalk-inverse-workspaces) is self-contained. Copy the entire folder into your skills directory. The study-deck tools still use the repository-level `scripts/` folder.
 
 ## Repository layout
 
@@ -84,7 +88,7 @@ tests/
 
 ## Why recipes instead of arbitrary HTML?
 
-Chalk Inverse workspaces persist authored board HTML plus specialized object configs. The production application sanitizes and migrates that data. This repository's workspace builder deliberately exposes a much smaller structured surface—headings, text, bullets, callouts, and MathLive LaTeX—so an agent can reliably produce study boards without fabricating unsupported object internals.
+Chalk Inverse workspaces persist authored board HTML plus specialized object configs. The production application sanitizes and migrates that data. This repository's workspace builder deliberately exposes a much smaller structured surface—headings, text, bullets, callouts, MathLive LaTeX and guided reveals—so an agent can reliably produce study boards without fabricating unsupported object internals.
 
 Deck files are naturally more structured, so the deck builder maps directly to Chalk Inverse's current schema-1 card/block format.
 
@@ -119,10 +123,13 @@ python -m unittest discover -s tests -v
 Then verify the checked-in examples:
 
 ```bash
-python scripts/validate_workspace.py examples/workspaces/nh4cl-enthalpy.json
+python scripts/validate_workspace.py examples/workspaces/nh4cl-enthalpy.json --generated
+python scripts/validate_workspace.py examples/workspaces/calculus-final.json --generated
 python scripts/validate_deck.py examples/decks/thermochemistry-essentials.json
 python scripts/lint_deck_quality.py --strict examples/decks/thermochemistry-essentials.json
 ```
+
+For a real browser check, run `node tests/workspace_browser.cjs` with Playwright and Chromium installed. It opens the deployed site in disposable browser contexts. See the [test notes](docs/ARCHITECTURE.md).
 
 ## License
 
