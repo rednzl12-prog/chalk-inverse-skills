@@ -58,8 +58,105 @@
       "required": ["blocks"],
       "additionalProperties": false
     },
+    "bounds": {"type":"array", "items":{"type":"number"}, "minItems":2, "maxItems":2},
+    "expr": {"type":"string", "pattern":"\\S", "maxLength":500},
+    "curveName": {"type":"string", "pattern":"^([A-Za-z]|f_[1-9][0-9]{0,5})$"},
+    "domain": {
+      "type": "object",
+      "properties": {
+        "min": {"type":["number","null"]}, "max": {"type":["number","null"]},
+        "minClosed": {"type":"boolean"}, "maxClosed": {"type":"boolean"}
+      },
+      "anyOf": [{"required":["min"],"properties":{"min":{"type":"number"}}},
+                {"required":["max"],"properties":{"max":{"type":"number"}}}],
+      "additionalProperties": false
+    },
+    "curve": {
+      "oneOf": [
+        {"$ref":"#/$defs/expr"},
+        {
+          "type":"object",
+          "properties": {
+            "name":{"$ref":"#/$defs/curveName"},
+            "expr":{"$ref":"#/$defs/expr"},
+            "domain":{"$ref":"#/$defs/domain"}
+          },
+          "required":["expr"], "additionalProperties":false
+        }
+      ]
+    },
+    "parametricCurve": {
+      "type":"object",
+      "properties": {
+        "name":{"$ref":"#/$defs/curveName"},
+        "x":{"$ref":"#/$defs/expr"}, "y":{"$ref":"#/$defs/expr"}
+      },
+      "required":["x","y"], "additionalProperties":false
+    },
+    "parameter": {
+      "type":"object",
+      "properties": {
+        "name":{"type":"string","pattern":"^[A-Za-z]$"},
+        "min":{"type":"number"}, "max":{"type":"number"}, "value":{"type":"number"},
+        "step":{"type":"number","exclusiveMinimum":0}
+      },
+      "required":["name","min","max","value","step"], "additionalProperties":false
+    },
+    "series": {
+      "type":"object",
+      "properties": {
+        "table":{"$ref":"#/$defs/id"}, "x":{"$ref":"#/$defs/text"}, "y":{"$ref":"#/$defs/text"},
+        "connected":{"type":"boolean"}
+      },
+      "required":["table","x","y"], "additionalProperties":false
+    },
     "block": {
       "oneOf": [
+        {
+          "type":"object",
+          "properties": {
+            "kind":{"const":"graph"}, "id":{"$ref":"#/$defs/id"},
+            "mode":{"enum":["cartesian","polar","parametric"],"default":"cartesian"},
+            "plots":{"type":"array","minItems":1,"maxItems":200},
+            "x":{"$ref":"#/$defs/bounds"}, "y":{"$ref":"#/$defs/bounds"}, "t":{"$ref":"#/$defs/bounds"},
+            "xLabel":{"type":"string","minLength":1,"maxLength":100},
+            "yLabel":{"type":"string","minLength":1,"maxLength":100},
+            "parameters":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/parameter"}},
+            "series":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/series"}},
+            "equalAxes":{"type":"boolean"}, "showDiscontinuities":{"type":"boolean"}
+          },
+          "required":["kind"], "additionalProperties":false,
+          "anyOf":[{"required":["plots"]},{"required":["series"]}],
+          "allOf":[
+            {
+              "if":{"required":["mode"],"properties":{"mode":{"const":"parametric"}}},
+              "then":{"properties":{"plots":{"items":{"$ref":"#/$defs/parametricCurve"}}}},
+              "else":{"properties":{"plots":{"items":{"$ref":"#/$defs/curve"}}}}
+            },
+            {
+              "if":{"required":["mode"],"properties":{"mode":{"enum":["parametric","polar"]}}},
+              "then":{"not":{"required":["series"]},"properties":{"plots":{"items":{"not":{"type":"object","required":["domain"]}}}}},
+              "else":{"not":{"required":["t"]}}
+            }
+          ]
+        },
+        {
+          "type":"object",
+          "properties": {
+            "kind":{"const":"table"}, "id":{"$ref":"#/$defs/id"},
+            "headers":{"type":"array","minItems":1,"maxItems":12,"uniqueItems":true,
+                       "items":{"type":"string","pattern":"\\S","maxLength":1000}},
+            "rows":{"type":"array","minItems":1,"maxItems":2000,
+                    "items":{"type":"array","minItems":1,"maxItems":12,
+                             "items":{"type":["string","number","null"],"maxLength":1000}}},
+            "graph":{"$ref":"#/$defs/id"},
+            "from":{"type":"number"}, "to":{"type":"number"}, "step":{"type":"number","not":{"const":0}}
+          },
+          "required":["kind"], "additionalProperties":false,
+          "if":{"required":["graph"]},
+          "then":{"required":["from","to","step"],"not":{"required":["rows"]}},
+          "else":{"required":["headers","rows"],"not":{"anyOf":[{"required":["from"]},{"required":["to"]},{"required":["step"]}]}}
+        },
         {
           "type": "object",
           "properties": {

@@ -1,0 +1,17 @@
+{
+  "title": "Native card import test",
+  "boards": [{
+    "name": "Cards",
+    "blocks": [
+      {"kind":"graph", "id":"curves", "plots":["x^2", "1/x"], "x":[-3,3], "y":[-4,6], "showDiscontinuities":true},
+      {"kind":"table", "id":"values", "graph":"curves", "from":-1, "to":1, "step":0.5},
+      {"kind":"table", "id":"data", "headers":["t","s"], "rows":[[0,"0.00"],[1,1],[2,null],[3,9]]},
+      {"kind":"graph", "id":"points", "plots":["x^2"], "series":[{"table":"data", "x":"t", "y":"s", "connected":true}]},
+      {"kind":"graph", "id":"slope", "plots":["x^2", {"expr":"2*a*x-a^2", "domain":{"min":0, "max":3, "maxClosed":false}}],
+       "parameters":[{"name":"a", "min":-2, "max":2, "value":1, "step":0.5}], "xLabel":"time", "yLabel":"position"},
+      {"kind":"graph", "id":"circle", "mode":"parametric", "plots":[{"x":"cos(t)", "y":"sin(t)"}],
+       "x":[-1.5,1.5], "y":[-1.5,1.5], "equalAxes":true, "t":[0,6.283185307179586]},
+      {"kind":"graph", "id":"rose", "mode":"polar", "plots":["2*cos(3*t)"], "x":[-3,3], "y":[-3,3]}
+    ]
+  }]
+}

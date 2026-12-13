@@ -1,7 +1,7 @@
 {
   "name": "chalk-inverse-skills",
-  "version": "0.2.0",
-  "description": "Create and validate Chalk Inverse workspace and educator-quality study-deck JSON artifacts.",
+  "version": "0.3.0",
+  "description": "Create and validate Chalk Inverse boards with editable math, graphs and tables, plus study decks.",
   "author": {
     "name": "Steven Reese",
     "url": "https://github.com/rednzl12-prog"
@@ -19,8 +19,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Chalk Inverse Skills",
-    "shortDescription": "Build Chalk Inverse workspaces and high-quality study decks",
-    "longDescription": "Agent skills and deterministic validators for importable Chalk Inverse workspace JSON and educator-quality flashcard deck JSON.",
+    "shortDescription": "Build Chalk Inverse boards with math, graphs, tables and study decks",
+    "longDescription": "Build importable Chalk Inverse lessons with editable Math boxes, guided practice, native graphs, live value tables and study decks.",
     "developerName": "Steven Reese",
     "category": "Education",
     "capabilities": [

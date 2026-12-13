@@ -28,4 +28,4 @@ Import `practice.json`. A file whose root contains `boards` is still a recipe. A
 - **A formula loses a backslash.** Use a raw Python string such as `r"\frac{1}{x}"`, or a JSON string such as `"\\frac{1}{x}"`.
 - **The tutor linked a repository instead of giving you a file.** Attach the builder directly to the chat and ask it to run the Python step. File and code access depend on your GPT configuration.
 - **The board is too tall.** Split the problems across named tabs. Use shorter visible prompts and put longer explanations behind a button.
-- **The tutor wants to add a custom tool.** This version builds editable text, Math boxes and guided reveals. Add graphs, tables and drawings in Chalk Inverse after importing.
+- **The tutor says graphs or tables are unsupported.** Replace the attachment with the current file. It includes [native graph and table recipes](../skills/building-chalk-inverse-workspaces/references/workspace-format.md#graphs-and-tables). For linked values, use a fixed Cartesian function. For a moving tangent or secant, use a slider on a separate graph.

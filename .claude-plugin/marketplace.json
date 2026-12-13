@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Chalk Inverse workspace and study-deck skills",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
@@ -16,7 +16,7 @@
         "url": "https://github.com/rednzl12-prog/chalk-inverse-skills.git"
       },
       "description": "Create importable Chalk Inverse workspaces and educator-quality study decks.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "strict": true
     }
   ]

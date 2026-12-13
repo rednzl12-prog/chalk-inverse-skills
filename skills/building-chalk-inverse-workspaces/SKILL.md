@@ -1,6 +1,6 @@
 ---
 name: building-chalk-inverse-workspaces
-description: Use when someone wants a Chalk Inverse or ChalkInverse board, workspace, practice set, worked solution, or importable JSON file from problems, notes, or a tutoring session. Supports editable Math boxes and optional hidden hints, next steps and answers.
+description: Use when someone wants a Chalk Inverse or ChalkInverse board, workspace, practice set, worked solution, or importable JSON file from problems, notes, or a tutoring session. Supports editable Math boxes, graphs, function plots, sliders, value tables, data points and guided practice.
 ---
 
 # Build a Chalk Inverse workspace
@@ -13,6 +13,7 @@ Preserve the learner's actual question, notation, constraints and units. Check e
 
 - For practice, give one short prompt and one editable Math box per problem. End `rows` with an empty string for the learner. Put a useful first move behind `hint`, an optional worked line behind `next_step` and the reasoning and result behind `answer`. Honor requests to omit answers.
 - For a worked example, put related equations in successive rows of a single Math box. Put explanations in plain text or a callout. Keep equations short for narrow screens. Split a long review into named boards.
+- For plots or data, read [Graphs and tables](references/workspace-format.md#graphs-and-tables). Use a native Graph or Table. Set the viewing window around the relevant behavior. Put a source before its dependent block on the same board. Use a linked table to sample a fixed formula. Plot measured data as a refreshable snapshot. Keep sliders separate from live value tables on V252.
 - Use only the [recipe fields](references/workspace-format.md). The builder controls object positions, HTML and IDs. Never invent app internals, embed code, or fabricate Checker results.
 
 ## Create the file
@@ -47,4 +48,4 @@ In a Python notebook, use `import runpy` and `tool = runpy.run_path(str(path_to_
 
 Deliver the saved workspace as a download and tell the learner where to import it. The import file has `tabs`. A `boards` recipe still needs building. If file execution or output is unavailable, label it clearly as a recipe and give the build command. Never claim validation or live testing you did not perform.
 
-For an existing app export, omit `--generated` to check the outer structure. Preserve the original file. This builder creates new text, math and guided practice boards. It cannot round-trip arbitrary graphs, drawings, tables or other tools from a backup.
+For an existing app export, omit `--generated` to check the outer structure. Preserve the original file. The builder creates new boards from recipes. Rebuilding a complete existing backup could discard drawings, edits or unsupported tools.

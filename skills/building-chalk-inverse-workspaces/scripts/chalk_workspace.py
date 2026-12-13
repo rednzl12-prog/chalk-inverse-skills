@@ -24,6 +24,21 @@ Import at https://chalkinverse.com/. A recipe by itself cannot be imported.
 Default spacing reserves space for narrow screens. For a desktop-only handout,
 the optional top-level "layout": "desktop" reduces gaps between objects.
 
+Native graph and table blocks, in order on the same board:
+    {"kind":"graph", "id":"curves", "plots":["x^2","2*x"], "x":[-3,3], "y":[-6,9]}
+    {"kind":"table", "graph":"curves", "from":-2, "to":2, "step":0.5}
+    {"kind":"table", "id":"samples", "headers":["t","s"], "rows":[[0,0],[1,1],[2,4]]}
+    {"kind":"graph", "series":[{"table":"samples", "x":"t", "y":"s", "connected":True}]}
+Use explicit multiplication, ^ for powers, and radians. Use xLabel and yLabel for units.
+The live table samples 1-11 fixed Cartesian functions on import and after formula edits.
+Max 200 samples. Do not invent sampled values. Table series are refreshable snapshots.
+Blank cells are None. A Cartesian plot can be {"name":"f","expr":"sqrt(x)","domain":{"min":0}}.
+For a movable tangent, use plots ["x^2","2*a*x-a^2"] with graph field
+"parameters":[{"name":"a","value":1,"min":-2,"max":2,"step":0.1}].
+V252 does not refresh linked tables on slider moves. Keep slider graphs separate.
+For mode "parametric" use plots [{"x":"cos(t)","y":"sin(t)"}], for "polar" use
+plots ["2*cos(3*t)"]. Both accept t bounds, e.g. "t":[0,6.283185307179586].
+
 CLI: python chalk_workspace.py build recipe.json practice.json
      python chalk_workspace.py validate practice.json --generated
 """
@@ -31,8 +46,10 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+from fractions import Fraction
 from hashlib import sha256
 from html import escape
+from math import isfinite
 import json
 from pathlib import Path
 import re
@@ -57,6 +74,9 @@ LABELS = ("", "Given", "Simplify", "Distribute", "Combine like terms", "Factor",
 PROSE = {"heading": {"text", "level"}, "text": {"text"}, "bullet": {"items"},
          "callout": {"text", "label"}}
 FIELDS = {
+    "graph": {"id", "mode", "plots", "x", "y", "t", "xLabel", "yLabel", "parameters", "series",
+              "equalAxes", "showDiscontinuities"},
+    "table": {"id", "headers", "rows", "graph", "from", "to", "step"},
     **PROSE, "spacer": {"height"}, "math": {"latex", "rows", "labels"},
     **{kind: {"text", "latex", "rows"} for kind in REVEALS},
 }
@@ -168,10 +188,309 @@ def equation(block):
     return f'<math-field data-latex="{escape(latex)}"></math-field>', labels, height
 
 
+# Native cards are rebuilt by Chalk from data-config. Keep evaluation in Chalk:
+# the builder neither runs expressions nor supplies guessed values for live tables.
+def number(value, key):
+    if type(value) not in (int, float) or (type(value) is int and abs(value) > 2**53 - 1) or not isfinite(value):
+        raise ValueError(f"{key} must be a finite number (use a string for long integer cell labels)")
+    return value
+
+
+def flag(value, key):
+    if type(value) is not bool:
+        raise ValueError(f"{key} must be true or false")
+    return value
+
+
+def array(values, key, low, high):
+    if not isinstance(values, list) or not low <= len(values) <= high:
+        raise ValueError(f"{key} needs {low} to {high} entries")
+    return values
+
+
+def source(tools, key, kind):
+    if not isinstance(key, str) or key not in tools or tools[key][0] != kind:
+        raise ValueError(f"reference an earlier {kind} id on the same board")
+    return tools[key][1]
+
+
+def table_cell(value):
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        if CONTROL.search(value) or length(value) > 1000:
+            raise ValueError("table cells allow up to 1000 UTF-16 units without control characters")
+        return value
+    return number(value, "cell")
+
+
+def sample_count(start, stop, step):
+    # Match the decimal grid used by graph-numerics.js, including descending grids.
+    first, last, stride = (Fraction(str(number(n, "sample range"))) for n in (start, stop, step))
+    if not stride or (last - first) * stride < 0:
+        raise ValueError("use a nonzero step directed from the start toward the end")
+    count = 1 + (last - first) // stride
+    if count > 200:
+        raise ValueError("a linked table holds at most 200 samples. Increase the step.")
+    if len({float(first + i * stride) for i in range(count)}) != count:
+        raise ValueError("the step is too small to distinguish adjacent inputs")
+    return count
+
+
+def table_config(block, tools):
+    if "graph" in block:
+        fields(block, {"kind", "id", "graph", "from", "to", "step", "headers"})
+        graph = source(tools, block["graph"], "graph")
+        plots = graph["plots"]
+        if graph["mode"] != "cartesian" or not 1 <= len(plots) <= 11 or any(
+                re.search(r"[<>=≤≥]|\\(?:le|ge|lt|gt|ne|in)\b", p["expr"]) for p in plots):
+            raise ValueError("a linked table needs 1 to 11 Cartesian functions of x")
+        # In V252 the on-card slider redraws the graph without refreshing its linked table.
+        if graph.get("parameters"):
+            raise ValueError("V252 leaves linked values stale after slider changes. Use fixed functions for a live table.")
+        count = sample_count(block.get("from"), block.get("to"), block.get("step"))
+        x, y = graph.get("xLabel", ""), graph.get("yLabel", "")
+        names = [p["functionName"] for p in plots]
+        defaults = [x or "x"] + [f"{name}(x)" if not y else y if len(names) == 1 else f"{y} · {name}"
+                                for name in names]
+        headers = array(block.get("headers", defaults), "headers", len(defaults), len(defaults))
+        config = {"sourceGraphId": block["graph"], "sourceMode": "live", "generated": True,
+                  "graphLabels": {"x": x, "y": y}, "plots": plots, "rows": [],
+                  **{key: block[key] for key in ("from", "to", "step")}}
+    else:
+        fields(block, {"kind", "id", "headers", "rows"})
+        headers = array(block.get("headers"), "headers", 1, 12)
+        rows = array(block.get("rows"), "rows", 1, 2000)
+        count = len(rows)
+        config = {"rows": [[table_cell(v) for v in array(row, f"rows[{i}]", len(headers), len(headers))]
+                           for i, row in enumerate(rows)]}
+    headers = [string(s, "header", 1000) for s in headers]
+    if len(set(headers)) != len(headers):
+        raise ValueError("give each table column a distinct header")
+    config.update(headers=headers, columnIds=[f"col-{i+1}" for i in range(len(headers))])
+    return config, count
+
+
+def point_value(value):
+    # ChalkTables.cellValue reads plain decimals and scientific notation.
+    if not isinstance(value, str):
+        return value
+    value = value.strip()
+    if not value:
+        return None
+    if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", value):
+        raise ValueError("use numeric cells or blanks in graph source columns")
+    return number(float(value), "point")
+
+
+def data_series(spec, tools, index):
+    fields(spec, {"table", "x", "y", "connected"})
+    table = source(tools, spec.get("table"), "table")
+    if table.get("generated"):
+        raise ValueError("plot a snapshot from a manual table")
+    names = [spec.get("x"), spec.get("y")]
+    if names[0] == names[1] or any(n not in table["headers"] for n in names):
+        raise ValueError("choose two distinct source column headers for x and y")
+    columns = [table["headers"].index(n) for n in names]
+    selected = [[row[c] for c in columns] for row in table["rows"]]
+    points = [[point_value(v) for v in row] for row in selected]
+    if not any(None not in pair for pair in points):
+        raise ValueError("the chosen columns have no paired numbers")
+    label = string(f"{names[1]} vs {names[0]}", "series label", 200)
+    if any(re.search(r"<[^>]*>", s) for s in names):
+        raise ValueError("use plain text column headers for graph data")
+    return {"id": f"series-{index+1}", "label": label, "visible": True,
+            "connected": flag(spec.get("connected", False), "connected"), "points": points,
+            "rawRows": [[str(v) for v in row] for row in selected],
+            "source": {"tableId": spec["table"], "headers": names,
+                       "columnIds": [table["columnIds"][c] for c in columns]}}
+
+
+def axis_bounds(pair, axis):
+    lo, hi = (number(v, axis) for v in array(pair, axis, 2, 2))
+    if lo >= hi or not isfinite(hi - lo):
+        raise ValueError(f"{axis} needs an increasing finite range")
+    return lo, hi
+
+
+def slider(spec, mode):
+    fields(spec, {"name", "value", "min", "max", "step"})
+    name = string(spec.get("name"), "slider name", 1)
+    if not name.isascii() or not name.isalpha() or name in ("xyei" if mode == "cartesian" else "xtyei"):
+        raise ValueError(f"invalid slider name {name}")
+    lo, hi = axis_bounds([spec.get("min"), spec.get("max")], "slider")
+    value, step = number(spec.get("value"), "value"), number(spec.get("step"), "step")
+    if not lo <= value <= hi or step <= 0 or step > hi - lo:
+        raise ValueError("slider needs an in-range value and positive step within its range")
+    if (Fraction(str(value)) - Fraction(str(lo))) % Fraction(str(step)):
+        raise ValueError("slider value must fall on a step from its minimum")
+    return dict(spec)
+
+
+def curve_expression(value):
+    expr = string(value, "graph expression", 500)
+    check_latex(expr)
+    if r"\displaylines" in expr or r"\\" in expr or expr[-1] in "=+-*/^":
+        raise ValueError("give each curve a complete single expression")
+    return expr
+
+
+def domain_config(domain):
+    fields(domain, {"min", "max", "minClosed", "maxClosed"})
+    low, high = domain.get("min"), domain.get("max")
+    if low is None and high is None:
+        raise ValueError("domain needs at least one endpoint")
+    result = {}
+    for key, value in (("min", low), ("max", high)):
+        result[key] = None if value is None else str(number(value, "domain endpoint"))
+        closed = key + "Closed"
+        result[closed] = flag(domain.get(closed, value is not None), closed)
+    if low is not None and high is not None and low >= high:
+        raise ValueError("domain endpoints must increase")
+    return result
+
+
+def curve(spec, mode, index, used):
+    if isinstance(spec, str):
+        spec = {"expr": spec}
+    fields(spec, {"name", "x", "y"} if mode == "parametric" else
+           {"name", "expr", "domain"} if mode == "cartesian" else {"name", "expr"})
+    result = {"curveId": f"curve-{index+1}"}
+    name = spec.get("name")
+    if mode == "parametric":
+        result.update(xExpr=curve_expression(spec.get("x")), yExpr=curve_expression(spec.get("y")))
+    else:
+        expr = curve_expression(spec.get("expr"))
+        prefix = re.match(r"([A-Za-z])\s*\(\s*x\s*\)\s*=\s*", expr)
+        if prefix and mode == "cartesian":
+            if name is not None and name != prefix[1]:
+                raise ValueError("plot name conflicts with the expression")
+            name, expr = prefix[1], expr[prefix.end():]
+        result["expr"] = re.sub(r"^y\s*=\s*" if mode == "cartesian" else r"^r\s*=\s*", "", expr)
+        if "domain" in spec:
+            result["domain"] = domain_config(spec["domain"])
+    if name is None and "name" not in spec:
+        name = next((n for n in "fghpqrsklmnbcduvwz" if n not in used), f"f_{index+1}")
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z]|f_[1-9][0-9]{0,5}", name) or name in used:
+        raise ValueError(f"invalid, reserved or repeated curve name {name!r}")
+    used.add(name)
+    result["functionName"] = name
+    return result
+
+
+def graph_config(block, tools):
+    mode = block.get("mode", "cartesian")
+    if mode not in ("cartesian", "parametric", "polar"):
+        raise ValueError("graph mode must be cartesian, parametric or polar")
+    if (mode == "cartesian" and "t" in block) or (mode != "cartesian" and "series" in block):
+        raise ValueError("t is for polar or parametric plots. Table series need Cartesian mode.")
+    parameters = [slider(s, mode) for s in array(block.get("parameters", []), "parameters", 0, 8)]
+    used = {p["name"] for p in parameters}
+    if len(used) != len(parameters):
+        raise ValueError("duplicate slider name")
+    used.update("xteiy")
+    plots = [curve(p, mode, i, used) for i, p in enumerate(array(block.get("plots", []), "plots", 0, 200))]
+    series = [data_series(s, tools, i) for i, s in enumerate(array(block.get("series", []), "series", 0, 8))]
+    if not plots and not series:
+        raise ValueError("graph needs plots or a table series")
+    if ("series" in block and not series) or ("plots" in block and not plots):
+        raise ValueError("omit empty plots or series arrays")
+    cfg = {"mode": mode, "plots": plots}
+    if series:
+        cfg["dataSeries"] = series
+    if parameters:
+        cfg["parameters"] = parameters
+    for i, axis in enumerate(("x", "y")):
+        default = [-10, 10]
+        if series and axis not in block:
+            values = [pair[i] for s in series for pair in s["points"] if None not in pair]
+            low, high = min(values), max(values)
+            pad = (high - low) * 0.1 if high > low else max(1, abs(low) * 0.1)
+            default = [low - pad, high + pad]
+        cfg[axis + "min"], cfg[axis + "max"] = axis_bounds(block.get(axis, default), axis)
+        key = axis + "Label"
+        if key in block:
+            cfg[key] = string(block[key], key, 100)
+            if re.search(r"<[^>]*>", cfg[key]):
+                raise ValueError("axis labels must be plain text")
+    if "t" in block:
+        cfg["tmin"], cfg["tmax"] = axis_bounds(block["t"], "t")
+    for key in ("equalAxes", "showDiscontinuities"):
+        if key in block:
+            cfg[key] = flag(block[key], key)
+    return cfg
+
+
+def tool_card(kind, block, tools, desktop):
+    if kind == "graph":
+        cfg = graph_config(block, tools)
+        height = 380 + 44 * (max(0, len(cfg["plots"]) - 1) + len(cfg.get("parameters", [])))
+    else:
+        cfg, count = table_config(block, tools)
+        # Unlike Math, the board Table uses CSS auto height. Allow for the header,
+        # controls, wrapping, and the live table's source note below the rows.
+        cols = max(6, (76 if desktop else 26) // len(cfg["headers"]))
+        extra = sum(max(line_count(str(v), cols) for v in row) - 1 for row in [cfg["headers"], *cfg["rows"]])
+        height = 60 + 31 * count + 20 * extra + (52 if cfg.get("generated") else 0)
+    return cfg, height
+
+
+def check_tool(item, tools, height):
+    """Rebuild the allowed config from the saved card and its earlier sources.
+
+    This verifies identities, graph/table links and points with the same rules as
+    the recipe builder, without accepting arbitrary app internals from a recipe.
+    """
+    key, kind = item.get("data-object-id"), item.get("data-kind")
+    if (kind not in ("graph", "table") or len(item) != 1 or item[0].tag != "span"
+            or item[0].get("class") != "object-body" or len(item[0]) or item[0].text):
+        raise ValueError("invalid native card")
+    try:
+        cfg = json.loads(item.attrib["data-config"])
+        block = {"kind": kind}
+        if kind == "table":
+            block["headers"] = cfg["headers"]
+            if "sourceGraphId" in cfg:
+                block.update(graph=cfg["sourceGraphId"], **{k: cfg[k] for k in ("from", "to", "step")})
+            else:
+                block["rows"] = cfg["rows"]
+        else:
+            for k in ("mode", "parameters", "xLabel", "yLabel", "equalAxes", "showDiscontinuities"):
+                if k in cfg:
+                    block[k] = cfg[k]
+            for k in ("x", "y", "t"):
+                if k + "min" in cfg:
+                    block[k] = [cfg[k + "min"], cfg[k + "max"]]
+            for plot in cfg["plots"]:
+                spec = {"name": plot["functionName"]}
+                if "xExpr" in plot:
+                    spec.update(x=plot["xExpr"], y=plot["yExpr"])
+                else:
+                    spec["expr"] = plot["expr"]
+                if "domain" in plot:
+                    d = spec["domain"] = dict(plot["domain"])
+                    for endpoint in ("min", "max"):
+                        if d[endpoint] is not None:
+                            d[endpoint] = json.loads(d[endpoint])
+                block.setdefault("plots", []).append(spec)
+            for series in cfg.get("dataSeries", []):
+                src = series["source"]
+                x, y = src["headers"]
+                block.setdefault("series", []).append({"table": src["tableId"], "x": x, "y": y,
+                                                       "connected": series["connected"]})
+        expected, minimum = tool_card(kind, block, tools, desktop=True)
+        if json.dumps(cfg, sort_keys=True) != json.dumps(expected, sort_keys=True) or height < minimum:
+            raise ValueError(f"inconsistent {kind} data, link or height")
+    except (KeyError, TypeError, AttributeError, IndexError, OverflowError, RecursionError) as err:
+        raise ValueError(f"invalid {kind} configuration") from err
+    tools[key] = kind, cfg
+
+
 def layout(blocks, board_id, minimum, desktop):
     if not isinstance(blocks, list) or not blocks:
         raise ValueError("blocks must be a nonempty array")
     top, html, paragraphs, text_height = TOP, [], [], 0
+    tools = {}
 
     def position(height, fixed=True):
         nonlocal top
@@ -206,6 +525,18 @@ def layout(blocks, board_id, minimum, desktop):
                 text_height += h
             elif kind == "spacer":
                 top += integer(block.get("height", 48), "spacer height", 1, MAX_HEIGHT)
+            elif kind in ("graph", "table"):
+                key = block.get("id", f"{kind}-{board_id}-{index+1}")
+                if not isinstance(key, str) or not ID.fullmatch(key) or key in tools:
+                    raise ValueError("invalid or duplicate graph/table id")
+                cfg, h = tool_card(kind, block, tools, desktop)
+                tools[key] = kind, cfg
+                data = escape(json.dumps(cfg, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+                html.append(
+                    f'<span class="board-object" data-kind="{kind}" data-object-id="{key}" data-aspect="free" '
+                    f'data-config="{data}" contenteditable="false" style="{position(h)}">'
+                    '<span class="object-body"></span></span>'
+                )
             elif kind == "math":
                 field, labels, h = equation(block)
                 html.append(f'<span class="inline-math floating" contenteditable="false"{labels} '
@@ -283,7 +614,7 @@ def check_layout(markup, board_height):
     root = ET.fromstring("<board>" + markup + "</board>")
     if not len(root) or (root.text or "").strip():
         raise ValueError("expected positioned board objects")
-    bottom, ids = 0, set()
+    bottom, ids, tools = 0, set(), {}
     for item in root:
         kind = item.get("class")
         pos = re.fullmatch(r"position:absolute;left:(\d+)px;top:(\d+)px;(?:width:(\d+)px;)?height:(\d+)px",
@@ -294,11 +625,14 @@ def check_layout(markup, board_height):
         if top < bottom or h == 0 or top + h > board_height or left + width > 816:
             raise ValueError("overlapping or out-of-bounds objects")
         bottom = top + h
-        if kind == "board-object text-box" and item.tag == "div" and width:
+        if kind in ("board-object", "board-object text-box"):
             obj_id = item.get("data-object-id", "")
             if not ID.fullmatch(obj_id) or obj_id in ids:
-                raise ValueError("missing, invalid or duplicated text object id")
+                raise ValueError("missing, invalid or duplicated board object id")
             ids.add(obj_id)
+        if kind == "board-object" and item.tag == "span" and width:
+            check_tool(item, tools, h)
+        elif kind == "board-object text-box" and item.tag == "div" and width:
             editor = item.find('./div[@class="object-body"]/div[@class="text-box-editor"]')
             if item.get("data-kind") != "text" or editor is None or editor.get("contenteditable") != "true":
                 raise ValueError("invalid text box")

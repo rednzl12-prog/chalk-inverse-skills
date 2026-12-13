@@ -13,7 +13,11 @@ The builders intentionally target stable interchange surfaces rather than duplic
 
 **[Open the ChatGPT tutor guide](docs/CHATGPT.md)** for the single-file attachment and a prompt you can copy. To try the result immediately, download the [Calculus I practice workspace](examples/workspaces/calculus-final.json) and use **File → Import** at [Chalk Inverse](https://chalkinverse.com/).
 
-Version 0.2.0 targets Chalk Inverse V252. It writes editable Text and Math boxes, multi-row equations and optional hidden hints and worked answers. Earlier versions wrote page-style content that could overlap after import. Rebuild existing [recipes](examples/recipes/) to use the new layout.
+**Version 0.3.0** targets Chalk Inverse V252. In addition to editable text, Math boxes and guided practice, the [workspace builder](skills/building-chalk-inverse-workspaces/references/workspace-format.md#graphs-and-tables) supports Cartesian, polar and parametric graphs, adjustable parameters, editable data tables and linked function values.
+
+A linked table updates after you edit its source formula. A graph of measured points keeps a snapshot until you choose **Refresh from source Table**. V252 leaves a linked table unchanged during on-card slider moves, so the builder accepts linked tables for fixed functions only.
+
+If you use the single-file helper in a tutor chat, replace the old attachment when you update. Existing recipes can be rebuilt to use the native layout.
 
 ## Quick start
 
@@ -88,7 +92,7 @@ tests/
 
 ## Why recipes instead of arbitrary HTML?
 
-Chalk Inverse workspaces persist authored board HTML plus specialized object configs. The production application sanitizes and migrates that data. This repository's workspace builder deliberately exposes a much smaller structured surface—headings, text, bullets, callouts, MathLive LaTeX and guided reveals—so an agent can reliably produce study boards without fabricating unsupported object internals.
+Chalk Inverse workspaces persist authored board HTML plus specialized object configs. The production application sanitizes and migrates that data. This repository's workspace builder deliberately exposes a much smaller structured surface—text, MathLive LaTeX, guided reveals, native graphs and tables—so an agent can reliably produce study boards without fabricating unsupported object internals.
 
 Deck files are naturally more structured, so the deck builder maps directly to Chalk Inverse's current schema-1 card/block format.
 
@@ -129,7 +133,7 @@ python scripts/validate_deck.py examples/decks/thermochemistry-essentials.json
 python scripts/lint_deck_quality.py --strict examples/decks/thermochemistry-essentials.json
 ```
 
-For a real browser check, run `node tests/workspace_browser.cjs` with Playwright and Chromium installed. It opens the deployed site in disposable browser contexts. See the [test notes](docs/ARCHITECTURE.md).
+For a real browser check, run `node tests/workspace_browser.cjs` with Python, Playwright and Chromium installed. It opens the deployed site in disposable browser contexts. See the [test notes](docs/ARCHITECTURE.md).
 
 ## License
 

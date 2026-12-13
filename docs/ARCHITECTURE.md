@@ -31,11 +31,18 @@ V252 served on 2026-12-13 accepted the old backup envelope but migrated loose te
 | `board-model.js` | Board schema version, height limits and step |
 | `app.js` | `normalizeDocument`, `sanitizeAndNormalizeHtml`, `migrateDirectFlowContent`, `wireGuidedBlock`, import and export limits |
 | `learning-board.js` | Text box markup, MathLive row separators and labels, hidden practice content |
+| `object-config.js` and `graph-engine.js` | Graph modes, parameters, dimensions, plot and curve identity |
+| `table-engine.js` and `graph-table-bridge.js` | Table shape, live graph sampling and refreshable point snapshots |
+| `graph-numerics.js` | Decimal sampling grid and truncation limit |
+
+The builder writes the native `board-object` wrappers with escaped JSON configuration and empty object bodies. Chalk reads these configurations and renders the plots and table cells. The helper never evaluates an expression or manufactures values for a live table. A linked table carries curve IDs, axis labels and an explicit sample range. The initial empty rows are populated on import. A snapshot in the other direction stores the original point pairs, gaps, display strings, source ID and column IDs.
+
+**V252 limitation.** A board slider updates its graph without calling `refreshLinkedGraphTables`. In the live test a change from 1 to 1.5 in `a*x^2` left the table at 1 for x = 1. Editing a formula refreshed it. The builder therefore rejects linking a table to a graph with sliders. Revisit when the on-card handler refreshes tables and values survive export and reimport.
 
 The builder escapes all recipe strings, estimates room for wrapped text on narrow screens and uses the site's auto-width behavior for Math boxes. Geometry checks cover the initial saved positions. Rendering, math syntax and reveal growth also need a browser check. Neither JSON Schema nor a successful import toast proves that the result is usable.
 
 ## Browser regression check
 
-With Node.js and Playwright available, run `node tests/workspace_browser.cjs` from the repository root. It reads only checked-in examples, opens the live site in fresh Chromium contexts with service workers disabled, exercises every tab at 1280 and 375 px, opens the guided content, checks field errors and overlap, edits text and math on desktop, then exports and imports again. The test never uses your browser profile.
+With Node.js and Playwright available, run `node tests/workspace_browser.cjs` from the repository root. It builds a temporary document from the [test fixture](../tests/fixtures/cards.json) with Python, opens the live site in fresh Chromium contexts with service workers disabled, exercises every tab at 1280 and 375 px, opens the guided content, checks field errors and overlap, edits text and math on desktop, then exports and imports again. It checks real curve paths, an undefined input, linked values after formula edits, a parameter change, manual cell editing, point refresh and saved state. It also covers the checked-in workspace examples. The test never uses your browser profile.
 
-Set `CHALK_URL` to a local instance for offline testing. `PLAYWRIGHT_MODULE` and `CHROME_PATH` can point at existing installations. The regular Python CI suite runs without network or browser dependencies. Run the browser check again when updating the builder for another site release.
+Set `CHALK_URL` to a local instance for offline testing. `PYTHON`, `PLAYWRIGHT_MODULE` and `CHROME_PATH` can point at existing installations. The regular Python CI suite runs without network or browser dependencies. Run the browser check again when updating the builder for another site release.

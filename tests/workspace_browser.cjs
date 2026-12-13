@@ -91,9 +91,7 @@ async function run(browser, file, width) {
     await page.keyboard.type('37');
     await page.keyboard.press('Tab');
     await settled(page);
-    const downloading = page.waitForEvent('download', { timeout: 30000 });
-    await page.locator('#export-workspace').dispatchEvent('click');
-    const backup = await (await downloading).path();
+    const backup = await exportedFile(page);
     const saved = JSON.parse(fs.readFileSync(backup, 'utf8'));
     assert.deepEqual(saved.tabs.map(t => t.id), doc.tabs.map(t => t.id));
     assert.ok(saved.tabs[0].html.includes('Saved edit'), 'text edit was lost');
@@ -107,9 +105,105 @@ async function run(browser, file, width) {
   await page.close();
 }
 
+async function exportedFile(page) {
+  const downloading = page.waitForEvent('download', { timeout: 30000 });
+  await page.locator('#export-workspace').dispatchEvent('click');
+  return (await downloading).path();
+}
+
+function card(page, id) {
+  return page.locator('#note-editor > [data-object-id="' + id + '"]');
+}
+
+async function config(page, id) {
+  return card(page, id).evaluate(el => JSON.parse(el.dataset.config));
+}
+
+async function inspectCards(page, doc, width, edited = false) {
+  await page.waitForSelector('#note-editor [data-object-id="values"] tbody tr');
+  await page.waitForSelector('#note-editor [data-object-id="rose"] svg path.graph-curve', { state: 'attached' });
+  await check(page, doc.tabs[0], width + 'px / native cards');
+  const reports = await page.locator('#note-editor > [data-kind="graph"]').evaluateAll(graphs =>
+    graphs.map(el => {
+      const cfg = JSON.parse(el.dataset.config);
+      const validation = window.ChalkGraphs.validate(cfg, window.ChalkScience.math);
+      const paths = [...el.querySelectorAll('svg path.graph-curve')].filter(path => path.getAttribute('d'));
+      return [el.dataset.objectId, validation.errors || [], paths.length, el.querySelectorAll('svg circle.graph-data-point').length];
+    }));
+  assert.equal(reports.length, 5);
+  for (const [id, errors, paths, points] of reports) {
+    assert.deepEqual(errors, [], id + ' rejected by Chalk');
+    if (id === 'points') assert.equal(points, 3, 'empty cells must stay gaps');
+    assert.ok(paths >= (['curves', 'slope'].includes(id) ? 2 : 1), id + ' missing drawn curve');
+  }
+  const live = await config(page, 'values');
+  assert.equal(live.sourceMode, 'live');
+  assert.equal(live.rawRows.length, 5);
+  assert.deepEqual(live.rawRows[0], [-1, edited ? -2 : 1, -1]);
+  assert.equal(live.rawRows[2][2], null, '1/x at x = 0 must be undefined');
+  assert.equal((await config(page, 'slope')).parameters[0].value, edited ? 1.5 : 1);
+  assert.equal((await config(page, 'points')).dataSeries[0].points[1][1], edited ? 2 : 1);
+  assert.equal(await card(page, 'data').locator('tbody tr').first().locator('td').last().innerText(), '0.00');
+  assert.equal(await card(page, 'data').locator('tbody tr').nth(1).locator('td').last().innerText(), edited ? '2' : '1');
+  console.log('PASS', width, edited ? 'native edits persisted' : 'drawn curves, data series, numeric sampling and gaps');
+}
+
+async function testCards(browser, file, width) {
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const page = await open(browser, width, file, doc);
+  await inspectCards(page, doc, width);
+  if (width >= 1000) {
+    const curves = card(page, 'curves');
+    await curves.locator('button.graph-legend-math').first().click();
+    const input = curves.locator('.graph-legend-field');
+    await input.press('Control+a');
+    await page.keyboard.type('2x');
+    await input.press('Enter');
+    await input.waitFor({ state: 'detached' });
+    await settled(page);
+    assert.equal((await config(page, 'values')).rawRows[0][1], -2, 'formula edit did not propagate');
+    const tangent = card(page, 'slope').locator('path.graph-curve-1').first();
+    const originalPath = await tangent.getAttribute('d');
+    await card(page, 'slope').getByRole('slider').press('ArrowRight');
+    await settled(page);
+    assert.equal((await config(page, 'slope')).parameters[0].value, 1.5);
+    assert.notEqual(await tangent.getAttribute('d'), originalPath, 'slider did not move tangent');
+    const cell = card(page, 'data').locator('tbody tr').nth(1).locator('td').last();
+    await cell.fill('2');
+    await cell.press('Tab');
+    await settled(page);
+    assert.equal((await config(page, 'points')).dataSeries[0].points[1][1], 1, 'snapshot must stay fixed until refreshed');
+    await card(page, 'points').locator('.object-edit').dispatchEvent('click');
+    const studio = page.locator('.graph-studio');
+    await studio.getByRole('button', { name: 'Refresh from source Table' }).click();
+    await studio.getByRole('button', { name: 'Save changes' }).click();
+    await studio.waitFor({ state: 'detached' });
+    assert.equal((await config(page, 'points')).dataSeries[0].points[1][1], 2, 'snapshot did not refresh');
+    const copy = await open(browser, width, await exportedFile(page), doc);
+    await inspectCards(copy, doc, width, true);
+    await copy.close();
+  }
+  await page.close();
+}
+
+async function buildAndTestCards(browser) {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'chalk-cards-'));
+  const file = path.join(dir, 'cards.json');
+  try {
+    require('node:child_process').execFileSync(process.env.PYTHON || 'python', [
+      path.resolve(__dirname, '../scripts/build_workspace.py'), path.join(__dirname, 'fixtures/cards.json'), file
+    ]);
+    for (const width of [1280, 375]) await testCards(browser, file, width);
+  } finally {
+    if (fs.existsSync(file)) fs.unlinkSync(file);
+    fs.rmdirSync(dir);
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
   try {
+    await buildAndTestCards(browser);
     for (const name of fs.readdirSync(folder).filter(n => n.endsWith('.json'))) {
       for (const width of [1280, 375]) await run(browser, path.join(folder, name), width);
     }
